@@ -190,11 +190,12 @@ def process_single_problem(page: Page, user_id: str, pid: int) -> None:
         # Delay between individual source downloads to minimize server load
         time.sleep(2)
 
-def scrape_worker(user_id: str, cookies: list, problems_subset: List[int]):
+def scrape_worker(user_id: str, cookies: list, user_agent: str, problems_subset: List[int]):
     """Thread-safe worker that instantiates its own browser, injects cookies, and scrapes."""
     with sync_playwright() as p:
+        # Headless mode can trigger anti-bot if User-Agent says "HeadlessChrome" or differs from origin
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context()
+        context = browser.new_context(user_agent=user_agent)
         context.add_cookies(cookies)
         page = context.new_page()
 
@@ -207,11 +208,12 @@ def scrape_worker(user_id: str, cookies: list, problems_subset: List[int]):
 def scrape(start_pid: int = None, end_pid: int = None, workers: int = 1):
     """Main execution block managing context and high-level workflow."""
     with sync_playwright() as p:
-        # Step 1: Headful login to grab cookies
+        # Step 1: Headful login to grab cookies AND exact User-Agent
         browser = p.chromium.launch(headless=False)
         context = browser.new_context()
         page = context.new_page()
 
+        user_agent = page.evaluate("navigator.userAgent")
         user_id, cookies = login_and_get_user(page)
         if not user_id or not cookies:
             return
@@ -238,7 +240,7 @@ def scrape(start_pid: int = None, end_pid: int = None, workers: int = 1):
     
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = [
-            executor.submit(scrape_worker, user_id, cookies, chunk) 
+            executor.submit(scrape_worker, user_id, cookies, user_agent, chunk) 
             for chunk in chunks
         ]
         concurrent.futures.wait(futures)
