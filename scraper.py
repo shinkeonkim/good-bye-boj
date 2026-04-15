@@ -1,11 +1,22 @@
 import os
+import sys
 import time
 import concurrent.futures
 from typing import List, Tuple, Optional
 from playwright.sync_api import sync_playwright, Page, TimeoutError as PlaywrightTimeoutError
 
 BASE_URL = "https://www.acmicpc.net"
-SOLUTIONS_DIR = "solutions"
+
+def get_base_dir() -> str:
+    """Get the true directory where the script or executable is located."""
+    if getattr(sys, 'frozen', False):
+        # Running inside a PyInstaller bundle
+        return os.path.dirname(sys.executable)
+    else:
+        # Running via normal Python
+        return os.path.dirname(os.path.abspath(__file__))
+
+SOLUTIONS_DIR = os.path.join(get_base_dir(), "solutions")
 
 def get_extension(lang_text: str) -> str:
     """Map language string to file extension."""
