@@ -15,7 +15,7 @@ wheels/
 # 이 도구를 사용해 다운로드한 본인의 풀이 코드들은 아래 solutions/ 폴더에 저장됩니다.
 # 만약 다운로드한 파일들을 Github 저장소에 함께 올리고 싶으시다면(잔디 심기용 등), 
 # 아래의 `solutions/` 부분을 삭제하거나 맨 앞에 `#`을 붙여 주석 처리해주세요!
-solutions/
+# solutions/
 
 # cmg (Commit Message Generator) Secrets
 # https://github.com/kokoa-tools/commit-message-generator

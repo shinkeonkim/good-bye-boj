@@ -1,0 +1,1 @@
+gets;puts gets.split.map {|i|i+"DORO"}.join(' ')
